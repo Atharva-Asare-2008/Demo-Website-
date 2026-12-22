@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This meta tag makes the page use the phone's real width instead of zooming out -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Save the Plate</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Confetti library (small CDN script) used for the claim celebration -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <!-- "defer" waits until the HTML is loaded before running our JavaScript -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <p class="eyebrow">🍽️ Community food sharing</p>
+        <h1>Save the Plate</h1>
+        <p class="tagline">Share surplus food before it spoils, and help someone collect it.</p>
+      </div>
+      <div class="header-actions">
+        <!-- This counter updates from script.js whenever listings change -->
+        <div class="stats" aria-label="Meals saved">
+          <span id="meals-saved" class="stats-number">0</span>
+          <span class="stats-label">meals saved 🌱</span>
+        </div>
+        <!-- Theme toggle: JS switches light/dark and remembers the choice -->
+        <button id="theme-toggle" class="button button-ghost" type="button" aria-pressed="false" aria-label="Switch to dark mode">
+          🌙 Dark mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- One banner for confirmation and validation messages.
+         aria-live tells screen readers to announce changes here. -->
+    <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
+
+    <!-- SECTION 1: The form that creates a new listing -->
+    <section class="panel" aria-labelledby="form-heading">
+      <h2 id="form-heading">Post surplus food</h2>
+      <!-- novalidate turns off the browser's generic popups so our own
+           friendly messages in script.js can handle validation instead -->
+      <form id="listing-form" novalidate>
+        <div class="field">
+          <label for="food">Food item</label>
+          <input id="food" name="food" type="text" placeholder="e.g. Vegetable pulao" required>
+        </div>
+
+        <div class="field">
+          <label for="food-type">Food type</label>
+          <select id="food-type" name="food-type">
+            <option value="veg">Veg</option>
+            <option value="non-veg">Non-veg</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="text" placeholder="e.g. 5 portions" required>
+        </div>
+
+        <div class="field">
+          <label for="location">Pickup location</label>
+          <input id="location" name="location" type="text" placeholder="e.g. Hostel Mess, Block B" required>
+        </div>
+
+        <!-- Date and time are separate inputs; script.js joins them into one deadline -->
+        <div class="field-row">
+          <div class="field">
+            <label for="collect-date">Collect before (date)</label>
+            <input id="collect-date" name="collect-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="collect-time">Time</label>
+            <input id="collect-time" name="collect-time" type="time" required>
+          </div>
+        </div>
+
+        <button type="submit" class="button button-primary">Post listing</button>
+      </form>
+    </section>
+
+    <!-- SECTION 2: Filters + the listing cards drawn by script.js -->
+    <section aria-labelledby="listings-heading">
+      <div class="listings-top">
+        <h2 id="listings-heading">Food listings</h2>
+        <div class="filters">
+          <input id="search" type="search" class="filter-input" placeholder="Search by food name…" aria-label="Search by food name">
+          <select id="filter-type" class="filter-input" aria-label="Filter by food type">
+            <option value="all">All types</option>
+            <option value="veg">Veg only</option>
+            <option value="non-veg">Non-veg only</option>
+          </select>
+        </div>
+      </div>
+      <div id="listings" class="listings"></div>
+    </section>
+  </main>
+
+  <!-- Claim confirmation modal. "hidden" keeps it out of the way until needed. -->
+  <div id="confirm-modal" class="modal" hidden>
+    <!-- The backdrop is the dim area behind the dialog; clicking it closes the modal -->
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <button type="button" class="modal-close" id="confirm-close" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow">One quick check</p>
+      <h2 id="confirm-title">Claim this food?</h2>
+      <p id="confirm-message" class="modal-message"></p>
+      <div class="modal-actions">
+        <button type="button" class="button button-ghost-dark" id="confirm-cancel">Not now</button>
+        <button type="button" class="button button-primary" id="confirm-yes">Yes, claim it ✅</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebration popup shown after a successful, confirmed claim -->
+  <div id="celebration" class="celebration" hidden>
+    <div class="modal-backdrop" data-close-celebration="true"></div>
+    <div class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+      <div class="celebration-emoji" aria-hidden="true">🌱</div>
+      <p class="modal-eyebrow">You did something lovely</p>
+      <h2 id="celebration-title">Yay! You just saved a meal</h2>
+      <p id="celebration-message" class="modal-message"></p>
+      <p class="pickup-code-label">Your pickup code</p>
+      <p id="pickup-code" class="pickup-code" aria-label="Pickup code"></p>
+      <p class="pickup-code-note">Show this code to the provider when you collect the food.</p>
+      <button type="button" class="button button-primary" id="celebration-close">Happy to help!</button>
+    </div>
+  </div>
+</body>
+</html>
