@@ -1,14 +1,13 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <!-- This meta tag makes the page use the phone's real width instead of zooming out -->
+  <!-- Makes the layout match the phone's real width -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Save the Plate</title>
   <link rel="stylesheet" href="style.css">
-  <!-- Confetti library (small CDN script) used for the claim celebration -->
+  <!-- Small confetti library used for the claim celebration -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
-  <!-- "defer" waits until the HTML is loaded before running our JavaScript -->
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -20,12 +19,10 @@
         <p class="tagline">Share surplus food before it spoils, and help someone collect it.</p>
       </div>
       <div class="header-actions">
-        <!-- This counter updates from script.js whenever listings change -->
         <div class="stats" aria-label="Meals saved">
           <span id="meals-saved" class="stats-number">0</span>
           <span class="stats-label">meals saved 🌱</span>
         </div>
-        <!-- Theme toggle: JS switches light/dark and remembers the choice -->
         <button id="theme-toggle" class="button button-ghost" type="button" aria-pressed="false" aria-label="Switch to dark mode">
           🌙 Dark mode
         </button>
@@ -33,76 +30,149 @@
     </div>
   </header>
 
+  <!-- Desktop top nav (hidden on small screens by CSS, shown on desktop) -->
+  <nav class="top-nav" aria-label="Main navigation">
+    <button class="nav-btn is-active" data-view="browse" type="button">
+      <span class="nav-icon" aria-hidden="true">🍽️</span><span class="nav-text">Browse</span>
+    </button>
+    <button class="nav-btn" data-view="post" type="button">
+      <span class="nav-icon" aria-hidden="true">➕</span><span class="nav-text">Post Food</span>
+    </button>
+    <button class="nav-btn" data-view="profile" type="button">
+      <span class="nav-icon" aria-hidden="true">👤</span><span class="nav-text">Profile</span>
+    </button>
+  </nav>
+
   <main class="page">
-    <!-- One banner for confirmation and validation messages.
-         aria-live tells screen readers to announce changes here. -->
+    <!-- Friendly confirmation / warning banner (used across all views) -->
     <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
 
-    <!-- SECTION 1: The form that creates a new listing -->
-    <section class="panel" aria-labelledby="form-heading">
-      <h2 id="form-heading">Post surplus food</h2>
-      <!-- novalidate turns off the browser's generic popups so our own
-           friendly messages in script.js can handle validation instead -->
-      <form id="listing-form" novalidate>
-        <div class="field">
-          <label for="food">Food item</label>
-          <input id="food" name="food" type="text" placeholder="e.g. Vegetable pulao" required>
+    <!-- ==================== BROWSE VIEW ==================== -->
+    <section id="browse-view" class="view is-active" aria-labelledby="browse-heading">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker">Find something tasty</p>
+          <h2 id="browse-heading">Food near you</h2>
         </div>
-
-        <div class="field">
-          <label for="food-type">Food type</label>
-          <select id="food-type" name="food-type">
-            <option value="veg">Veg</option>
-            <option value="non-veg">Non-veg</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="quantity">Quantity</label>
-          <input id="quantity" name="quantity" type="text" placeholder="e.g. 5 portions" required>
-        </div>
-
-        <div class="field">
-          <label for="location">Pickup location</label>
-          <input id="location" name="location" type="text" placeholder="e.g. Hostel Mess, Block B" required>
-        </div>
-
-        <!-- Date and time are separate inputs; script.js joins them into one deadline -->
-        <div class="field-row">
-          <div class="field">
-            <label for="collect-date">Collect before (date)</label>
-            <input id="collect-date" name="collect-date" type="date" required>
-          </div>
-          <div class="field">
-            <label for="collect-time">Time</label>
-            <input id="collect-time" name="collect-time" type="time" required>
-          </div>
-        </div>
-
-        <button type="submit" class="button button-primary">Post listing</button>
-      </form>
-    </section>
-
-    <!-- SECTION 2: Filters + the listing cards drawn by script.js -->
-    <section aria-labelledby="listings-heading">
-      <div class="listings-top">
-        <h2 id="listings-heading">Food listings</h2>
-        <div class="filters">
+        <div class="search-wrap">
           <input id="search" type="search" class="filter-input" placeholder="Search by food name…" aria-label="Search by food name">
-          <select id="filter-type" class="filter-input" aria-label="Filter by food type">
-            <option value="all">All types</option>
-            <option value="veg">Veg only</option>
-            <option value="non-veg">Non-veg only</option>
-          </select>
         </div>
       </div>
-      <div id="listings" class="listings"></div>
+
+      <!-- YouTube-style filter chips. Horizontally scrollable on phones. -->
+      <div class="chips-bar" aria-label="Filters">
+        <button class="chip is-active" data-filter="all" type="button">All</button>
+        <button class="chip" data-filter="veg" type="button"><span class="chip-dot dot-veg" aria-hidden="true"></span>Veg</button>
+        <button class="chip" data-filter="non-veg" type="button"><span class="chip-dot dot-nonveg" aria-hidden="true"></span>Non-veg</button>
+        <button class="chip" data-filter="expiring" type="button">⏳ Expiring soon</button>
+        <button class="chip" data-filter="claimed" type="button">✅ Claimed</button>
+      </div>
+
+      <div id="listings" class="listings" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== POST VIEW ==================== -->
+    <section id="post-view" class="view" aria-labelledby="form-heading" hidden>
+      <div class="panel">
+        <p class="section-kicker">Got extra food?</p>
+        <h2 id="form-heading">Post surplus food</h2>
+        <p class="section-note">A few quick details and someone nearby can save it. 💚</p>
+
+        <!-- novalidate lets us show our own friendly messages -->
+        <form id="listing-form" novalidate>
+          <div class="field">
+            <label for="food">Food item</label>
+            <input id="food" name="food" type="text" placeholder="e.g. Vegetable pulao" required>
+          </div>
+
+          <div class="field">
+            <label for="food-type">Food type</label>
+            <select id="food-type" name="food-type">
+              <option value="veg">Veg</option>
+              <option value="non-veg">Non-veg</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="quantity">Quantity</label>
+            <input id="quantity" name="quantity" type="text" placeholder="e.g. 5 portions" required>
+          </div>
+
+          <div class="field">
+            <label for="location">Pickup location</label>
+            <input id="location" name="location" type="text" placeholder="e.g. Hostel Mess, Block B" required>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="collect-date">Collect before (date)</label>
+              <input id="collect-date" name="collect-date" type="date" required>
+            </div>
+            <div class="field">
+              <label for="collect-time">Time</label>
+              <input id="collect-time" name="collect-time" type="time" required>
+            </div>
+          </div>
+
+          <button type="submit" class="button button-primary">Post listing</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== PROFILE VIEW ==================== -->
+    <section id="profile-view" class="view" aria-labelledby="profile-heading" hidden>
+      <div class="section-head profile-head">
+        <div>
+          <p class="section-kicker">Your impact</p>
+          <h2 id="profile-heading">My profile</h2>
+        </div>
+        <button id="clear-history-btn" class="button button-danger-soft" type="button">Clear history</button>
+      </div>
+
+      <!-- Stats cards -->
+      <div class="profile-stats">
+        <div class="stat-card">
+          <span class="stat-icon" aria-hidden="true">🌱</span>
+          <span class="stat-value" id="stat-meals-saved">0</span>
+          <span class="stat-name">Meals saved</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon" aria-hidden="true">📋</span>
+          <span class="stat-value" id="stat-posted">0</span>
+          <span class="stat-name">Listings posted</span>
+        </div>
+      </div>
+
+      <div class="history-block">
+        <h3 class="history-title">Food I posted</h3>
+        <div id="history-posted" class="history-list"></div>
+      </div>
+
+      <div class="history-block">
+        <h3 class="history-title">Food I claimed</h3>
+        <div id="history-claimed" class="history-list"></div>
+      </div>
     </section>
   </main>
 
-  <!-- Claim confirmation modal. "hidden" keeps it out of the way until needed. -->
+  <!-- Mobile bottom tab bar (hidden on desktop by CSS) -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn is-active" data-view="browse" type="button">
+      <span class="nav-icon" aria-hidden="true">🍽️</span>
+      <span class="nav-text">Browse</span>
+    </button>
+    <button class="nav-btn" data-view="post" type="button">
+      <span class="nav-icon" aria-hidden="true">➕</span>
+      <span class="nav-text">Post Food</span>
+    </button>
+    <button class="nav-btn" data-view="profile" type="button">
+      <span class="nav-icon" aria-hidden="true">👤</span>
+      <span class="nav-text">Profile</span>
+    </button>
+  </nav>
+
+  <!-- Claim confirmation modal -->
   <div id="confirm-modal" class="modal" hidden>
-    <!-- The backdrop is the dim area behind the dialog; clicking it closes the modal -->
     <div class="modal-backdrop" data-close-modal="true"></div>
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <button type="button" class="modal-close" id="confirm-close" aria-label="Close">&times;</button>
@@ -116,7 +186,22 @@
     </div>
   </div>
 
-  <!-- Celebration popup shown after a successful, confirmed claim -->
+  <!-- Clear history confirmation modal -->
+  <div id="clear-modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-clear="true"></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="clear-title">
+      <button type="button" class="modal-close" id="clear-close" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow">Just checking</p>
+      <h2 id="clear-title">Clear your history?</h2>
+      <p class="modal-message">This will remove your posted and claimed history from this device. This can't be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="button button-ghost-dark" id="clear-cancel">Keep it</button>
+        <button type="button" class="button button-danger" id="clear-yes">Yes, clear history</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Celebration popup shown after a successful claim -->
   <div id="celebration" class="celebration" hidden>
     <div class="modal-backdrop" data-close-celebration="true"></div>
     <div class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
